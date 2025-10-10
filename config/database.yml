@@ -16,7 +16,7 @@ default: &default
 
 development:
   <<: *default
-  database: <%= ENV.fetch("ORACLE_DATABASE_DEV", "interviewdb") %>
+  database: <%= ENV.fetch("ORACLE_DATABASE", "interviewdb") %>
   host: <%= ENV.fetch("ORACLE_HOST", "localhost") %>
   port: <%= ENV.fetch("ORACLE_PORT", "1521") %>
   username: <%= ENV.fetch("ORACLE_USERNAME", "railsapp_dev") %>
@@ -28,10 +28,10 @@ development:
 test:
   <<: *default
   database: <%= ENV.fetch("ORACLE_DATABASE_TEST", "interviewdb_test") %>
-  host: <%= ENV.fetch("ORACLE_HOST", "localhost") %>
-  port: <%= ENV.fetch("ORACLE_PORT", "1522") %>
-  username: <%= ENV.fetch("ORACLE_USERNAME", "railsapp_test") %>
-  password: <%= ENV.fetch("ORACLE_PASSWORD", "railspass") %>
+  host: <%= ENV.fetch("ORACLE_HOST_TEST", "oracle-test") %>
+  port: <%= ENV.fetch("ORACLE_PORT_TEST", "1521") %>
+  username: <%= ENV.fetch("ORACLE_USERNAME_TEST", "railsapp_test") %>
+  password: <%= ENV.fetch("ORACLE_PASSWORD_TEST", "railspass") %>
 
 # Production database configuration
 # Store credentials in environment variables or use Rails credentials

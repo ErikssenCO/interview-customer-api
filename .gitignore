@@ -35,4 +35,5 @@
 .env
 .DS*
 oracle/
+.idea/
 

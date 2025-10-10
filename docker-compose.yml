@@ -1,6 +1,6 @@
 services:
   oracle-dev:
-    image: gvenzl/oracle-xe:latest
+    image: gvenzl/oracle-free:latest
     platform: linux/amd64
     container_name: oracle-db
 
@@ -11,7 +11,7 @@ services:
     # Variables de entorno
     environment:
       - ORACLE_PASSWORD=MiPassword123
-      - APP_USER=railsapp_devp
+      - APP_USER=railsapp_dev
       - APP_USER_PASSWORD=railspass
       - ORACLE_DATABASE=interviewdb
 
@@ -26,7 +26,7 @@ services:
 
   oracle-test:
     image: gvenzl/oracle-free:latest
-    platform: linux/arm64
+    platform: linux/amd64
     container_name: oracle-test
 
     ports:
@@ -48,8 +48,33 @@ services:
       timeout: 10s
       retries: 5
 
+  web:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - bundle-cache:/usr/local/bundle
+    ports:
+      - "3000:3000"
+    depends_on:
+      oracle-dev:
+        condition: service_healthy
+    environment:
+      - RAILS_ENV=development
+      - ORACLE_HOST=oracle-dev
+      - ORACLE_PORT=1521
+      - ORACLE_DATABASE=interviewdb
+      - ORACLE_USERNAME=railsapp_dev
+      - ORACLE_PASSWORD=railspass
+    stdin_open: true
+    tty: true
+
 volumes:
   oracle-data:
     driver: local
   oracle-data-test:
+    driver: local
+  bundle-cache:
     driver: local

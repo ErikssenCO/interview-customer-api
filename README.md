@@ -1,244 +1,227 @@
-# Customer API - Rails 8 con Oracle Database
+# Customer Application
 
-Este proyecto es una aplicación Rails 8 configurada para usar Oracle Database como sistema de gestión de base de datos.
+Aplicación Rails con Oracle Database.
 
-## Requisitos previos
+## 🚀 Inicio Rápido con Docker
 
-Para ejecutar este proyecto en tu máquina local, necesitas tener instalado:
+### Prerrequisitos
 
-### 1. Ruby y Rails
+- Docker Desktop instalado
+- Docker Compose v2+
 
-- **Ruby**: 3.4.6 (se recomienda usar rbenv o rvm)
-- **Rails**: 8.0.3
-- **Bundler**: 2.6.9 o superior
+### 1️⃣ Descargar Oracle Instant Client (REQUERIDO)
 
-### 2. Oracle Instant Client
+# Oracle Instant Client
 
-Este proyecto requiere Oracle Instant Client para conectarse a la base de datos Oracle.
+Este directorio debe contener Oracle Instant Client para que **ruby-oci8** funcione en Docker.
 
-#### Instalación en macOS (recomendado con Homebrew):
+**Este paso es OBLIGATORIO** - El build de Docker fallará sin estos archivos.
 
-1. **Agregar el tap de Oracle Instant Client**:
-
-   ```bash
-   brew tap InstantClientTap/instantclient
-   ```
-
-2. **Instalar Instant Client Basic y SDK**:
-
-   ```bash
-   brew install instantclient-basic
-   brew install instantclient-sdk
-   ```
-
-   Esto instalará Oracle Instant Client en `/opt/oracle/instantclient_23_3` (o la versión más reciente disponible).
-
-3. **Verificar la instalación**:
-
-   ```bash
-   ls -la /opt/oracle/instantclient_23_3
-   ```
-
-   Deberías ver archivos como `libclntsh.dylib`, carpeta `sdk`, etc.
-
-4. **Crear enlaces simbólicos necesarios** (requeridos para ruby-oci8):
-   ```bash
-   sudo ln -s /opt/oracle/instantclient_23_3 /opt/oracle/instantclient_23_3/lib
-   sudo ln -s /opt/oracle/instantclient_23_3/sdk/include /opt/oracle/instantclient_23_3/include
-   ```
-
-#### Instalación manual en macOS (alternativa):
-
-Si prefieres instalarlo manualmente o Homebrew no funciona:
-
-1. **Descargar Oracle Instant Client Basic y SDK** desde [Oracle Downloads](https://www.oracle.com/database/technologies/instant-client/downloads.html)
-
-   - Descarga: `instantclient-basic-macos-arm64.dmg` (para Apple Silicon)
-   - Descarga: `instantclient-sdk-macos-arm64.dmg` (para Apple Silicon)
-   - O las versiones x86_64 si usas Intel
-
-2. **Montar e instalar los archivos DMG**:
-
-   ```bash
-   # Abre los archivos .dmg descargados (haz doble clic o usa el comando open)
-   open ~/Downloads/instantclient-basic-macos-arm64*.dmg
-   open ~/Downloads/instantclient-sdk-macos-arm64*.dmg
-
-   # Esto montará las imágenes de disco. Copia el contenido a /opt/oracle
-   sudo mkdir -p /opt/oracle
-   sudo cp -R /Volumes/instantclient-basic-macos.arm64* /opt/oracle/
-   sudo cp -R  /Volumes/instantclient-sdk-macos.arm64*/sdk /opt/oracle/instantclient_23_3/
-
-   # Desmonta las imágenes
-   hdiutil detach /Volumes/instantclient-basic-macos.arm64*
-   hdiutil detach /Volumes/instantclient-sdk-macos.arm64*
-   ```
-
-   **Nota**: El nombre exacto del directorio puede variar según la versión (por ejemplo, `instantclient_23_3`). Ajusta el comando según corresponda.
-
-3. **Crear enlaces simbólicos necesarios** (requeridos para ruby-oci8):
-   ```bash
-   sudo ln -s /opt/oracle/instantclient_23_3 /opt/oracle/instantclient_23_3/lib
-   sudo ln -s /opt/oracle/instantclient_23_3/sdk/include /opt/oracle/instantclient_23_3/include
-   ```
-
-### 3. Base de datos Oracle
-
-Necesitas acceso a una base de datos Oracle. Puedes usar:
-
-- Oracle Database XE (Express Edition) - Gratis
-- Oracle Cloud Free Tier
-- Una instancia Oracle existente
-
-## Configuración del proyecto
-
-### 1. Clonar el repositorio
+## Crear la carpeta oracle en la raíz del proyecto
 
 ```bash
-git clone <repository-url>
-cd customer-api
+
+mkdir oracle
 ```
 
-### 2. Instalar las dependencias
+## 📥 Instrucciones de descarga:
 
-**IMPORTANTE**: Debes exportar las variables de entorno antes de ejecutar `bundle install`:
+### 1. Descargar archivos
+
+Ve a: https://www.oracle.com/database/technologies/instant-client/linux-x86-64-downloads.html
+
+**Descarga estos DOS archivos** (versión 21 o superior recomendada):
+
+- ✅ **Basic Light Package** o **Basic Package**: `instantclient-basic-linuxx64.zip`
+- ✅ **SDK Package**: `instantclient-sdk-linuxx64.zip`
+
+**IMPORTANTE:** Descarga la versión para **Linux x86-64**, NO la de macOS.
+
+### 2. Descomprimir
 
 ```bash
-export DYLD_LIBRARY_PATH=/opt/oracle/instantclient_23_3
-export OCI_DIR=/opt/oracle/instantclient_23_3
-bundle install
+
+cd oracle/
+unzip instantclient-basic-linuxx64.zip
+unzip -o instantclient-sdk-linuxx64.zip
+cd ..
 ```
 
-### 3. Configurar las variables de entorno
+### 3. Verificar estructura
 
-Copia el archivo de ejemplo y configura tus credenciales:
+La estructura debe quedar así:
+
+```
+oracle/
+├── instantclient_XX_Y/          # ← Directorio descomprimido
+│   ├── libclntsh.so            # ← Archivo principal
+│   ├── libclntsh.so.XX.1
+│   ├── libnnz.so
+│   ├── sdk/                    # ← Del SDK package
+│   │   └── include/
+│   │       └── oci.h
+│   └── ... (otros archivos .so)               # ← Este archivo
+└── *.zip (opcional - puedes eliminarlos)
+```
+
+### 4. Construir Docker
 
 ```bash
-cp .env.example .env
+
+docker-compose build web
 ```
 
-Edita el archivo `.env` con tus credenciales de Oracle:
+## ❓ Problemas comunes
 
-```env
-ORACLE_USERNAME=tu_usuario
-ORACLE_PASSWORD=tu_password
-ORACLE_HOST=localhost
-ORACLE_PORT=1521
-ORACLE_DATABASE_DEV=//localhost:1521/XEPDB1
+**Error: "No such file or directory" al construir**
 
-# Variables necesarias para ruby-oci8
-DYLD_LIBRARY_PATH=/opt/oracle/instantclient_23_3
-OCI_DIR=/opt/oracle/instantclient_23_3
-```
+- Asegúrate de haber descomprimido ambos archivos ZIP
+- Verifica que existe el directorio `instantclient_XX_Y/` (no debe estar vacío)
 
-### 4. Configurar la base de datos
+**Error: "libclntsh.so not found"**
+
+- Descarga el package "Basic" o "Basic Light", no otros packages
+- Verifica que `libclntsh.so` existe dentro del directorio instantclient
+
+**¿Necesito Oracle Instant Client en mi Mac?**
+
+- No, solo se necesita dentro del contenedor Docker
+- Descarga la versión Linux x86-64 aunque uses Mac con Apple Silicon
+
+## 📝 Nota
+
+Los archivos de Oracle Instant Client están en `.gitignore` para no subirlos al repositorio (son muy grandes).
+
+**Cada desarrollador debe descargarlos una vez** al clonar el proyecto.
+
+### 2️⃣ Construir e Iniciar
 
 ```bash
-# Exportar variables de entorno (si no las exportaste globalmente)
-export DYLD_LIBRARY_PATH=/opt/oracle/instantclient_23_3
-export OCI_DIR=/opt/oracle/instantclient_23_3
 
-# Crear la base de datos (si es necesario)
-rails db:create
+# Construir las imágenes
+docker-compose build
+
+# Iniciar los servicios
+docker-compose up
+```
+
+La aplicación estará disponible en: **http://localhost:3000**
+
+### 3️⃣ Configurar la base de datos (primera vez)
+
+```bash
+
+# Crear la base de datos
+docker-compose exec web bundle exec rails db:create
 
 # Ejecutar migraciones
-rails db:migrate
+docker-compose exec web bundle exec rails db:migrate
 
 # (Opcional) Cargar datos de prueba
-rails db:seed
+docker-compose exec web bundle exec rails db:seed
 ```
 
-## Ejecutar el proyecto
-
-### Servidor de desarrollo
+## 🛠️ Comandos útiles
 
 ```bash
-# Asegúrate de exportar las variables de entorno
-export DYLD_LIBRARY_PATH=/opt/oracle/instantclient_23_3
-export OCI_DIR=/opt/oracle/instantclient_23_3
 
-# Iniciar el servidor
-rails server
+# Iniciar en background
+docker-compose up -d
+
+# Ver logs
+docker-compose logs -f web
+
+# Detener servicios
+docker-compose down
+
+# Acceder a Rails console
+docker-compose exec web bundle exec rails console
+
+# Ejecutar tests
+docker-compose exec web bundle exec rails test
+
+# Reconstruir después de cambios en Gemfile
+docker-compose up --build
 ```
 
-La aplicación estará disponible en `http://localhost:3000`
+## 🗃️ Base de datos
 
-### Ejecutar tests
+El proyecto usa Oracle Database en Docker:
+
+- **Desarrollo**: `oracle-dev` en puerto `1521`
+- **Test**: `oracle-test` en puerto `1522`
+
+Credenciales (ver `docker-compose.yml`):
+
+- Usuario: `railsapp_dev` / `railsapp_test`
+- Password: `railspass`
+
+## 📁 Estructura del proyecto
+
+```
+.
+├── app/                    # Código de la aplicación
+├── config/
+│   └── database.yml       # Configuración de BD (usa variables de entorno)
+├── docker-compose.yml     # Orquestación de servicios
+├── Dockerfile.dev         # Imagen de desarrollo
+├── docker-entrypoint.sh   # Script de inicio del contenedor
+├── oracle/
+│   ├── instantclient_*/   # Oracle Instant Client (descargar manualmente)
+│   └── README.md          # Instrucciones de descarga
+└── README.md              # Este archivo
+```
+
+## 🐛 Solución de problemas
+
+### El servidor no inicia
 
 ```bash
-rails test
+
+# Ver logs completos
+docker-compose logs web
+
+# Verificar que Oracle esté corriendo
+docker-compose ps
 ```
 
-### Consola de Rails
+### Error de conexión a Oracle
 
 ```bash
-rails console
+
+# Verificar que Oracle esté healthy
+docker-compose ps
+
+# Probar conexión manualmente
+docker-compose exec web bundle exec rails runner "ActiveRecord::Base.connection.execute('SELECT 1 FROM DUAL')"
 ```
 
-## Tecnologías utilizadas
-
-- **Ruby**: 3.4.6
-- **Rails**: 8.0.3
-- **Base de datos**: Oracle Database
-- **Adaptador**: activerecord-oracle_enhanced-adapter 8.0.0
-- **Driver**: ruby-oci8 (desde GitHub para compatibilidad con Ruby 3.4.6)
-- **Templates**: Slim
-- **CSS**: Tailwind CSS
-
-## Notas importantes
-
-### ruby-oci8 desde GitHub
-
-Este proyecto usa `ruby-oci8` desde el repositorio de GitHub en lugar de la versión de RubyGems porque:
-
-- La versión 2.2.14 de RubyGems **no es compatible** con Ruby 3.4.6
-- La versión de GitHub tiene los últimos parches de compatibilidad
-
-### Variables de entorno obligatorias
-
-**SIEMPRE** debes exportar estas variables antes de ejecutar comandos de Rails:
+### Reinstalar gemas
 
 ```bash
-export DYLD_LIBRARY_PATH=/opt/oracle/instantclient_23_3
-export OCI_DIR=/opt/oracle/instantclient_23_3
+
+# Limpiar volumen de gemas
+docker-compose down -v
+docker volume rm customer_bundle-cache
+
+# Reconstruir
+docker-compose up --build
 ```
 
-O agrégalas a tu archivo `.bashrc`, `.zshrc` o similar:
+## 🔧 Desarrollo local (sin Docker)
 
-```bash
-echo 'export DYLD_LIBRARY_PATH=/opt/oracle/instantclient_23_3' >> ~/.zshrc
-echo 'export OCI_DIR=/opt/oracle/instantclient_23_3' >> ~/.zshrc
-source ~/.zshrc
-```
+Si prefieres correr Rails localmente:
 
-## Troubleshooting
+1. Instala Ruby 3.4.6
+2. Instala Oracle Instant Client para tu sistema operativo
+3. Configura las variables de entorno (ver `.env.example`)
+4. `bundle install`
+5. `rails server`
 
-### Error: "libclntsh.dylib not found"
+**Nota:** Usar Docker es la forma recomendada para evitar problemas de configuración.
 
-Asegúrate de que las variables de entorno `DYLD_LIBRARY_PATH` y `OCI_DIR` estén configuradas correctamente.
+## 📚 Más información
 
-### Error al compilar ruby-oci8
-
-Verifica que los enlaces simbólicos existan:
-
-```bash
-ls -la /opt/oracle/instantclient_23_3/lib
-ls -la /opt/oracle/instantclient_23_3/include
-```
-
-### Problemas de conexión a Oracle
-
-1. Verifica que tu base de datos Oracle esté corriendo
-2. Confirma que las credenciales en `.env` sean correctas
-3. Prueba la conexión con `rails db:migrate:status`
-
-## Documentación adicional
-
-Para más detalles sobre la configuración de Oracle, consulta [ORACLE_SETUP.md](ORACLE_SETUP.md)
-
-## Recursos
-
-- [Ruby on Rails Guides](https://guides.rubyonrails.org/)
+- [Documentación de Rails](https://guides.rubyonrails.org/)
 - [Oracle Enhanced Adapter](https://github.com/rsim/oracle-enhanced)
-- [ruby-oci8](https://github.com/kubo/ruby-oci8)
-- [Oracle Instant Client](https://www.oracle.com/database/technologies/instant-client.html)
+- [Docker Compose](https://docs.docker.com/compose/)

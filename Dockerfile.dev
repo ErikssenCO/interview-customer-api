@@ -1,0 +1,68 @@
+FROM ruby:3.3.6
+
+# Instalar dependencias del sistema
+RUN apt-get update -qq && \
+  apt-get install --no-install-recommends -y \
+  build-essential \
+  git \
+  libvips \
+  pkg-config \
+  libaio1 \
+  netcat-openbsd \
+  && rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# Copiar Oracle Instant Client (debe estar descargado localmente en oracle/)
+# Si no existe, el build fallará con mensaje claro
+COPY oracle/instantclient_*/ /opt/oracle/instantclient/
+
+# Verificar que libclntsh.so existe
+RUN if [ ! -f /opt/oracle/instantclient/libclntsh.so ]; then \
+  echo "ERROR: Oracle Instant Client no encontrado o incompleto."; \
+  echo "Por favor descarga Oracle Instant Client y descomprime en oracle/"; \
+  echo "Ver oracle/README.md para instrucciones."; \
+  exit 1; \
+  fi
+
+# Crear symlink para que ruby-oci8 encuentre las librerías
+# ruby-oci8 espera encontrar libclntsh.so en un subdirectorio lib/
+RUN ln -s /opt/oracle/instantclient /opt/oracle/instantclient/lib
+
+# Configurar variables de entorno para Oracle
+ENV LD_LIBRARY_PATH=/opt/oracle/instantclient:$LD_LIBRARY_PATH
+ENV PATH=/opt/oracle/instantclient:$PATH
+
+# Directorio de la aplicación
+WORKDIR /app
+
+# Copiar Gemfile y Gemfile.lock
+COPY Gemfile Gemfile.lock ./
+
+# Configurar y construir ruby-oci8
+RUN bundle config build.ruby-oci8 \
+  --with-instant-client-dir=/opt/oracle/instantclient \
+  --with-instant-client-lib=/opt/oracle/instantclient \
+  --with-instant-client-include=/opt/oracle/instantclient/sdk/include
+
+# Instalar gemas
+RUN bundle install
+
+# Copiar el resto de la aplicación
+COPY . .
+
+# Crear directorios necesarios para Rails
+RUN mkdir -p tmp/pids log storage
+
+# Dar permisos de escritura a directorios de Rails
+RUN chmod -R 755 tmp log storage
+
+# Exponer puerto 3000
+EXPOSE 3000
+
+# Script de entrada
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+
+# Comando por defecto
+CMD ["bundle", "exec", "rails", "server", "-b", "0.0.0.0"]
