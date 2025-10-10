@@ -10,7 +10,7 @@ es:
         name: Nombre
         email: Correo electrónico
         phone: Teléfono
-        fiscal_number: Número fiscal
+        fiscal_number: Número de identificación
         address: Dirección
         active: Activo
         created_at: Fecha de creación
