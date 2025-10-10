@@ -1,0 +1,55 @@
+services:
+  oracle-dev:
+    image: gvenzl/oracle-xe:latest
+    platform: linux/amd64
+    container_name: oracle-db
+
+    ports:
+      - "1521:1521"  # Puerto principal de Oracle
+      - "5500:5500"  # Enterprise Manager (opcional)
+
+    # Variables de entorno
+    environment:
+      - ORACLE_PASSWORD=MiPassword123
+      - APP_USER=railsapp_devp
+      - APP_USER_PASSWORD=railspass
+      - ORACLE_DATABASE=interviewdb
+
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  oracle-test:
+    image: gvenzl/oracle-free:latest
+    platform: linux/arm64
+    container_name: oracle-test
+
+    ports:
+      - "1522:1521"  # Puerto diferente para test
+      - "5501:5500"
+
+    environment:
+      - ORACLE_PASSWORD=MiPassword123
+      - APP_USER=railsapp_test
+      - APP_USER_PASSWORD=railspass
+      - ORACLE_DATABASE=interviewdb_test
+
+    volumes:
+      - oracle-data-test:/opt/oracle/oradata
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  oracle-data:
+    driver: local
+  oracle-data-test:
+    driver: local

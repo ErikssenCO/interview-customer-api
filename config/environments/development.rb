@@ -46,6 +46,12 @@ Rails.application.configure do
   # Raises error for missing translations.
   # config.i18n.raise_on_missing_translations = true
 
+  # Reload i18n translations on each request (solo para desarrollo)
+  config.i18n.fallbacks = false
+  config.after_initialize do
+    I18n.backend.reload! if I18n.backend.respond_to?(:reload!)
+  end
+
   # Annotate rendered view with file names.
   config.action_view.annotate_rendered_view_with_filenames = true
 

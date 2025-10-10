@@ -33,6 +33,11 @@ gem "kamal", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
+gem 'activerecord-oracle_enhanced-adapter'
+# Using latest ruby-oci8 from GitHub for Ruby 3.4 compatibility
+gem 'ruby-oci8', github: 'kubo/ruby-oci8'
+gem 'slim'
+gem 'slim-rails'
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

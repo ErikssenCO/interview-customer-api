@@ -1,0 +1,44 @@
+# Oracle Database Configuration for Rails 8
+#
+# Adapter: oracle_enhanced
+# Install the adapter: gem install activerecord-oracle_enhanced-adapter
+#
+# Configure the database connection details below.
+
+default: &default
+  adapter: oracle_enhanced
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  encoding: utf8
+  # You can use either SID or service_name
+  # database: SID_NAME
+  # or
+  # database: //host:port/service_name
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("ORACLE_DATABASE_DEV", "interviewdb") %>
+  host: <%= ENV.fetch("ORACLE_HOST", "localhost") %>
+  port: <%= ENV.fetch("ORACLE_PORT", "1521") %>
+  username: <%= ENV.fetch("ORACLE_USERNAME", "railsapp_dev") %>
+  password: <%= ENV.fetch("ORACLE_PASSWORD", "railspass") %>
+
+# Warning: The test database is "scratch space" for tests.
+# Your test database is wiped and recreated between test runs.
+# Don't rely on the data there!
+test:
+  <<: *default
+  database: <%= ENV.fetch("ORACLE_DATABASE_TEST", "interviewdb_test") %>
+  host: <%= ENV.fetch("ORACLE_HOST", "localhost") %>
+  port: <%= ENV.fetch("ORACLE_PORT", "1522") %>
+  username: <%= ENV.fetch("ORACLE_USERNAME", "railsapp_test") %>
+  password: <%= ENV.fetch("ORACLE_PASSWORD", "railspass") %>
+
+# Production database configuration
+# Store credentials in environment variables or use Rails credentials
+production:
+  <<: *default
+  database: <%= ENV.fetch("ORACLE_DATABASE_PROD", "//localhost:1521/XEPDB1") %>
+  username: <%= ENV.fetch("ORACLE_USERNAME_PROD", ENV.fetch("ORACLE_USERNAME", "your_username")) %>
+  password: <%= ENV.fetch("ORACLE_PASSWORD_PROD", ENV.fetch("ORACLE_PASSWORD", "your_password")) %>
+  host: <%= ENV.fetch("ORACLE_HOST_PROD", ENV.fetch("ORACLE_HOST", "localhost")) %>
+  port: <%= ENV.fetch("ORACLE_PORT_PROD", "1521") %>
