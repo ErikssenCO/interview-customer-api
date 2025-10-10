@@ -5,8 +5,7 @@ class CreateCustomers < ActiveRecord::Migration[8.0]
       t.string :fiscal_number, null: false, index: { unique: true }
       t.string :address, null: false
       t.string :email, null: false, limit: 100, index: { unique: true }
-      t.string :phone, limit: 15
-      t.boolean :active, default: true, null: false
+      t.string :phone, limit: 10, index: { unique: true }
 
       t.timestamps
     end

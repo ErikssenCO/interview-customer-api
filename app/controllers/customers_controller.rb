@@ -46,6 +46,6 @@ class CustomersController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def customer_params
-      params.permit(:name, :email, :fiscal_number, :address)
+      params.permit(:name, :email, :fiscal_number, :address, :phone)
     end
 end
