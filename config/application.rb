@@ -4,8 +4,8 @@ require "rails"
 # Pick the frameworks you want:
 require "active_model/railtie"
 require "active_job/railtie"
-# require "active_record/railtie"
-# require "active_storage/engine"
+require "active_record/railtie"
+require "active_storage/engine"
 require "action_controller/railtie"
 require "action_mailer/railtie"
 # require "action_mailbox/engine"
@@ -35,5 +35,10 @@ module CustomerApi
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Internationalization configuration
+    config.i18n.default_locale = :es
+    config.i18n.available_locales = [ :es, :en ]
+    config.i18n.fallbacks = [ I18n.default_locale ]
   end
 end

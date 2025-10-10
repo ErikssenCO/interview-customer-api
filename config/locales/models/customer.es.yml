@@ -1,0 +1,40 @@
+es:
+  activerecord:
+    models:
+      customer:
+        one: Cliente
+        other: Clientes
+    attributes:
+      customer:
+        id: ID
+        name: Nombre
+        email: Correo electrónico
+        phone: Teléfono
+        fiscal_number: Número fiscal
+        address: Dirección
+        active: Activo
+        created_at: Fecha de creación
+        updated_at: Última actualización
+    errors:
+      models:
+        customer:
+          attributes:
+            name:
+              blank: no puede estar vacío
+              too_short: es demasiado corto (mínimo 2 caracteres)
+              too_long: es demasiado largo (máximo 100 caracteres)
+            email:
+              blank: no puede estar vacío
+              invalid: no es válido
+              taken: ya está en uso
+            phone:
+              blank: no puede estar vacío
+              invalid: no es válido
+              too_long: es demasiado largo (máximo %{count} caracteres)
+            fiscal_number:
+              blank: no puede estar vacío
+              taken: ya está en uso
+            address:
+              blank: no puede estar vacío
+            active:
+              inclusion: debe ser verdadero o falso
