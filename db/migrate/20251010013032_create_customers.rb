@@ -6,7 +6,7 @@ class CreateCustomers < ActiveRecord::Migration[8.0]
       t.string :address, null: false
       t.string :email, null: false, limit: 100, index: { unique: true }
       t.string :phone, limit: 15
-      t.boolean :active
+      t.boolean :active, default: true, null: false
 
       t.timestamps
     end
